@@ -84,6 +84,7 @@ a:hover { text-decoration-color: currentColor; }
 .get .line { flex: 1 1 100%; margin: 0; }
 .get .btn { min-width: 11rem; }
 .get .note { margin: 0; }
+.get .note:not(.how) { text-wrap: wrap; }
 /* One click selects all of it. */
 .line { display: block; min-width: 0; margin-block: var(--space-sm); padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-control); background: var(--color-paper-2); color: var(--color-ink); font: 400 var(--text-sm)/1.5 var(--font-code); overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
 .band .line { background: var(--color-paper); color: var(--color-ink); }
@@ -110,7 +111,7 @@ a:hover { text-decoration-color: currentColor; }
 .hero .get { padding: 0 var(--space-lg) var(--space-md); border: 1px solid var(--color-glass-rule); border-radius: var(--radius-tile); background: var(--color-glass); }
 .hero .line { padding: var(--space-md) 0; border: 0; border-bottom: 1px solid var(--color-glass-rule); border-radius: 0; background: none; }
 .hero .how { flex: 1 1 100%; max-width: none; }
-.hero .on-phone { max-width: 60ch; margin-top: var(--space-md); }
+.hero .on-phone { max-width: 40ch; margin-top: var(--space-md); }
 .on-phone { display: none; }
 @media (hover: none) and (pointer: coarse) { .on-phone { display: block; } }
 .hero__scopes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) clamp(10.5rem, 23svh, 16.5rem); gap: var(--space-xs); margin-top: var(--space-lg); }
@@ -157,7 +158,7 @@ html.live canvas.only-live { display: block !important; }
 /* Compare: two cameras and the two controls that match them. */
 .match { padding-top: var(--space-4xl); }
 .match .lead { max-width: 42ch; align-self: end; }
-.match .no-live { margin-top: var(--space-xl); }
+.match img.no-live { margin-top: var(--space-xl); }
 .match__cams { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--space-xs); margin-top: var(--space-lg); }
 .cam { display: grid; grid-template-columns: minmax(0, 1fr) 12.5rem; gap: var(--space-xs); }
 .cam h3, .cam__picture { grid-column: 1 / -1; }
@@ -258,3 +259,9 @@ input[type=range]:focus-visible { border-radius: 22px; }
 .first li { grid-template-columns: 2.25rem minmax(0, 1fr); column-gap: 0; padding-block: var(--space-md); font-size: var(--text-lead); }
 
 @media (max-width: 60rem) { .match__desk > :first-child { min-height: 8.5rem; } }
+
+@media (min-width: 60.01rem) and (max-height: 49rem) {
+  :root { --text-display: 3.5rem; }
+  .hero { min-height: max(40rem, 100svh); }
+  .hero .lead { max-width: none; margin-top: var(--space-sm); }
+}

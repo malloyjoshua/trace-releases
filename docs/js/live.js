@@ -156,7 +156,7 @@ function start() {
   }
 
   const css = getComputedStyle(document.documentElement), color = name => css.getPropertyValue(name).trim()
-  const ink = color('--color-muted'), rule = color('--color-rule'), font = color('--font-body')
+  let ink, rule, font
 
   /// Paints one scope of the picture `pic` on a sheet.
   let counts
@@ -261,7 +261,7 @@ function start() {
   const stages = []
   function stage(root, make) {
     const s = { root, seen: false, stale: true, ...make }
-    new IntersectionObserver(([e]) => { s.seen = e.isIntersecting; s.stale = true; wake() }, { rootMargin: '80px' }).observe(root)
+    new IntersectionObserver(([e]) => { s.seen = e.isIntersecting; s.stale = true; wake() }, { rootMargin: '-1px' }).observe(root)
     new ResizeObserver(() => { s.stale = true; wake() }).observe(root)
     stages.push(s)
     return s
@@ -283,7 +283,7 @@ function start() {
         drawScene(pic, look, time); picture(back, pic)
         const grid = innerWidth < 700 ? [300, 200] : [560, 300]
         scope(wave, 'wave', pic, grid); scope(parade, 'parade', pic, grid); scope(vector, 'vector', pic, grid)
-        if (now - told > 250) { told = now; const n = numbers(look, time); for (const k in out) out[k].textContent = tenths(n[k]) }
+        if (now - told > 250 || still.matches) { told = now; const n = numbers(look, time); for (const k in out) out[k].textContent = tenths(n[k]) }
         return Math.abs(aim.gain - look.gain) + Math.abs(aim.warm - look.warm) > .002
       },
     })
@@ -357,6 +357,8 @@ function start() {
   function tick(now) {
     asked = false
     if (now - last < 30) return wake()
+    // Safari can run this before the stylesheet has arrived.
+    if (!rule) { ink = color('--color-muted'); rule = color('--color-rule'); font = color('--font-body'); if (!rule) return wake() }
     last = now
     const time = still.matches ? 40 : 40 + now / 1000
     let again = false
@@ -365,7 +367,7 @@ function start() {
   }
   document.addEventListener('visibilitychange', wake)
   still.addEventListener('change', () => { stages.forEach(s => { s.stale = true }); wake() })
-  canvas.addEventListener('webglcontextlost', () => document.documentElement.classList.remove('live'))
+  canvas.addEventListener('webglcontextlost', () => { stages.length = 0; document.documentElement.classList.remove('live') })
   document.documentElement.classList.add('live')
   wake()
 }
