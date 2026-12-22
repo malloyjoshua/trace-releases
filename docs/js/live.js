@@ -8,7 +8,7 @@ void main() { uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = v
 const SCENE = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 result;
-uniform float aspect, time, gain, warm, shift, zoom;
+uniform float aspect, time, gain, warm;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -16,7 +16,7 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * noise(p); p = p * 2.03 + 17.1; a *= .5; } return s; }
 void main() {
-  vec2 at = (uv - vec2(.5, .45)) / zoom + vec2(.5 + shift, .45);
+  vec2 at = uv;
   vec2 p = vec2((at.x - .5) * aspect, at.y), sun = vec2(.19 * aspect, .475);
   float d = length((p - sun) * vec2(1., 1.15)), side = abs(p.x - sun.x);
   // Dusk, from the horizon up. It cools as it gets further from the sun.
@@ -136,7 +136,6 @@ function start() {
     into(t); gl.useProgram(scene.p)
     const u = scene.at
     gl.uniform1f(u.aspect, look.aspect); gl.uniform1f(u.time, time); gl.uniform1f(u.gain, look.gain); gl.uniform1f(u.warm, look.warm)
-    gl.uniform1f(u.shift, look.shift || 0); gl.uniform1f(u.zoom, look.zoom || 1)
     cover()
   }
 
@@ -298,12 +297,12 @@ function start() {
     document.documentElement.addEventListener('pointerleave', () => { aim.gain = aim.warm = 0; s.stale = true; wake() })
   }
 
-  // Compare: Cam B starts out wrong, and the two sliders put it right.
+  // Compare: Cam B starts out wrong, and the two sliders put it right. Both see the same scene, so 0 and 0 is a match.
   const compare = document.querySelector('.match')
   {
     const sheets = Object.fromEntries(['a-picture', 'a-wave', 'a-vector', 'b-picture', 'b-wave', 'b-vector'].map(k => [k, sheet(find(compare, k), 1200)]))
     const line = compare.querySelector('.verdict'), light = compare.querySelector('[name=light]'), warmth = compare.querySelector('[name=warmth]'), help = compare.querySelector('.match__how')
-    const a = { aspect: 2, gain: .15, warm: 0 }, b = { aspect: 2, gain: 0, warm: 0, shift: .035, zoom: 1.06 }
+    const a = { aspect: 2, gain: .15, warm: 0 }, b = { aspect: 2, gain: 0, warm: 0 }
     let pics, told = 0, touched = false
     const s = stage(compare, {
       draw(time, now) {
