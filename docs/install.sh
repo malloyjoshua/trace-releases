@@ -40,11 +40,11 @@ main() {
     [ -z "$STAGE" ] || rm -rf "$STAGE" 2>/dev/null || true
   }
   trap cleanup EXIT
-  # A second Ctrl-C must not cut the clean-up short. zsh skips the EXIT trap here, so clean up by name.
+  # A second Ctrl-C must not cut the clean-up short. zsh skips the EXIT trap here and in fail, so both clean up by name.
   trap 'trap "" INT TERM HUP; cleanup; printf "\nStopped. Nothing was changed.\n" >&2; exit 130' INT TERM HUP
 
   say() { printf '%s\n' "$*"; }
-  fail() { printf '\n%s\n' "$*" >&2; exit 1; }
+  fail() { cleanup; printf '\n%s\n' "$*" >&2; exit 1; }
   plist() { plutil -extract "$2" raw -o - "$1/Contents/Info.plist" 2>/dev/null || true; }
 
   # Progress. Drawn only when a person is watching (stderr is a terminal);
@@ -153,7 +153,7 @@ main() {
     fail "$TARGET belongs to another user (it was probably installed with sudo or by another account). Drag it to the Trash, then run the line again."
   fi
 
-  TMP=$(mktemp -d "${TMPDIR:-/tmp}/trace-install.XXXXXX")
+  TMP=$(mktemp -d "${TMPDIR:-/tmp}/trace-install.XXXXXX") || fail "Could not create a temporary folder. Nothing was installed."
 
   say "Checking for the newest Trace..."
   curl -fsSL --retry 3 --max-time 20 -o "$TMP/appcast.xml" "$FEED" \

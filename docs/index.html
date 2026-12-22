@@ -44,14 +44,14 @@
     <canvas class="hero__picture" data-live="picture" aria-hidden="true"></canvas>
     <div class="hero__words container">
       <h1 id="hero-title">Live video scopes for your&nbsp;Mac.</h1>
-      <p class="lead">Check one camera or match four, on capture cards, webcams or&nbsp;NDI.</p>
+      <p class="lead">Free. Check one camera or match four, on capture cards, webcams or&nbsp;NDI.</p>
       <div class="get">
         <code class="line">curl -fsSL https://malloyjoshua.github.io/trace-releases/install.sh | sh</code>
         <button class="btn" type="button" hidden>Copy the line</button>
-        <p class="note">Free, early version.<br>macOS 14 or newer, Apple silicon or Intel.</p>
+        <p class="note">Early version.<br>macOS 14 or newer, Apple silicon or Intel.</p>
         <p class="note how">Paste it into Terminal and press Return. If macOS warns about pasting, click <strong>Paste&nbsp;Anyway</strong>. <a href="#install">See&nbsp;the&nbsp;steps</a> or <a href="#disk-image">use a disk image</a>.</p>
       </div>
-      <p class="note on-phone">Trace runs on a Mac. Open this page there to install it.</p>
+      <p class="note on-phone">Trace runs on a Mac with macOS 14 or newer. Open this page there to get it.</p>
     </div>
     <div class="hero__scopes container only-live" role="img" aria-label="A waveform, an RGB parade and a vectorscope, drawn live from the landscape behind them.">
       <div class="tile"><p>Waveform</p><canvas data-live="wave"></canvas></div>
@@ -79,12 +79,14 @@
     </div>
     <div class="match__desk only-live">
       <div>
-        <p class="verdict" role="status">Warmer than Cam A</p>
+        <p class="verdict__who">Cam B</p>
+        <p class="verdict">Warmer than Cam A</p>
+        <p class="sr-status" role="status"></p>
         <p class="match__how note">Move the sliders until they match.</p>
       </div>
       <div class="sliders">
-        <label>Cam B exposure <input type="range" name="light" min="-100" max="100" step="1" value="-62"></label>
-        <label>Cam B warmth <input type="range" name="warmth" min="-100" max="100" step="1" value="58"></label>
+        <label>Cam B exposure <input type="range" name="light" min="-100" max="100" step="2" value="-62"></label>
+        <label>Cam B warmth <input type="range" name="warmth" min="-100" max="100" step="2" value="58"></label>
       </div>
     </div>
     <div class="match__cams only-live">
@@ -108,7 +110,7 @@
   <section class="check container" aria-labelledby="check-title">
     <div class="pair">
       <h2 id="check-title">See exposure on the&nbsp;picture.</h2>
-      <label class="check__light only-live">Exposure <input type="range" name="exposure" min="-150" max="200" step="1" value="60"></label>
+      <label class="check__light only-live">Exposure <input type="range" name="exposure" min="-150" max="200" step="2" value="60"></label>
     </div>
     <div class="check__pictures">
       <figure>

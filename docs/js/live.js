@@ -173,6 +173,7 @@ function start() {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE)
     gl.useProgram(dots.p); gl.bindTexture(gl.TEXTURE_2D, pic.texture)
     const u = dots.at, parade = kind === 'parade'
+    if (kind !== 'vector') grid = [Math.round((box[2] - box[0]) / scale * (parade ? .32 : 1)), 400]
     gl.uniform2i(u.grid, grid[0], grid[1])
     gl.uniform1i(u.mode, kind === 'wave' ? 0 : parade ? 1 : 2)
     gl.uniform4f(u.box, box[0] / w, box[1] / h, box[2] / w, box[3] / h)
@@ -303,7 +304,8 @@ function start() {
     const sheets = Object.fromEntries(['a-picture', 'a-wave', 'a-vector', 'b-picture', 'b-wave', 'b-vector'].map(k => [k, sheet(find(compare, k), 1200)]))
     const line = compare.querySelector('.verdict'), light = compare.querySelector('[name=light]'), warmth = compare.querySelector('[name=warmth]'), help = compare.querySelector('.match__how')
     const a = { aspect: 2, gain: .15, warm: 0 }, b = { aspect: 2, gain: 0, warm: 0 }
-    let pics, told = 0, touched = false
+    let pics, told = 0, soon
+    const status = compare.querySelector('.sr-status')
     const s = stage(compare, {
       draw(time, now) {
         const moved = Object.values(sheets).map(x => x.fit()).some(Boolean)
@@ -318,13 +320,13 @@ function start() {
           told = now
           const said = reading(numbers(b, time), numbers(a, time))
           const text = said || 'Matched.'
-          if (line.textContent !== text) line.textContent = text
+          if (line.textContent !== text) { line.textContent = text; clearTimeout(soon); soon = setTimeout(() => { status.textContent = 'Cam B: ' + text }, 700) }
           line.classList.toggle('is-matched', !said)
-          help.textContent = said ? 'Move the sliders until they match.' : touched ? 'That’s the whole job.' : ''
+          help.textContent = said ? 'Move the sliders until they match.' : 'Nothing left to fix, so Trace stays quiet.'
         }
       },
     })
-    for (const input of [light, warmth]) input.addEventListener('input', () => { touched = true; s.stale = true; wake() })
+    for (const input of [light, warmth]) input.addEventListener('input', () => { s.stale = true; wake() })
   }
 
   // False color and zebra, with one exposure slider for both.
@@ -341,6 +343,12 @@ function start() {
       },
     })
     light.addEventListener('input', () => { s.stale = true; wake() })
+  }
+
+  // What a screen reader says for a slider.
+  for (const i of document.querySelectorAll('input[type=range]')) {
+    const say = () => { const v = Number(i.value); i.setAttribute('aria-valuetext', i.name === 'warmth' ? (v ? `${Math.abs(v)} ${v > 0 ? 'warmer' : 'cooler'}` : 'neutral') : `${tenths(v / 100, true)} stops`) }
+    i.addEventListener('input', say); say()
   }
 
   // Thirty pictures a second, only for what is on screen. With reduced motion the scene holds still and redraws when something is changed.
